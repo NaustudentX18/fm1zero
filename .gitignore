@@ -1,0 +1,8 @@
+build/
+.cache/
+dist/
+attic/
+docs/research/*
+*.o
+*.a
+*.part
