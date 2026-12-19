@@ -1,0 +1,37 @@
+{
+  "app_name": "FM-1Zero",
+  "package_name": "fm1zero",
+  "version": "0.1.0",
+  "description": "FM-1 firmware store, device checker, emulator preview and USB flasher for Cardputer Zero",
+  "store": {
+    "summary": "FM-1 firmware store, checker, preview emulator and USB flasher",
+    "description": "Browse Firmware Hub firmwares filtered to your FM-1 flash chip, check the exact identity and chip over USB-MIDI, preview a firmware in the FM-1 emulator, and flash it safely with a full backup fallback. Unofficial; FM-1 is a trademark of M-VAVE.",
+    "categories": [
+      "Utility",
+      "Music"
+    ],
+    "screenshots": [
+      "screenshot/fm1zero-home.png",
+      "screenshot/fm1zero-store.png",
+      "screenshot/fm1zero-detail.png",
+      "screenshot/fm1zero-preview.png"
+    ],
+    "icon": "assets/images/fm1zero.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/NaustudentX18/fm1zero",
+    "author": {
+      "github": "NaustudentX18",
+      "display_name": "forest"
+    },
+    "share_code": "FM1Z",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": true,
+      "additional_hardware": true,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}
