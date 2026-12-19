@@ -430,15 +430,15 @@ void buildFlash(App& a) {
     auto* pl = label(c, pkg.c_str(), kAccent, fontSmall(), 300);
     lv_obj_align(pl, LV_ALIGN_TOP_LEFT, 8, 18);
 
-    int y = 34;
+    int y = 32;
     auto chk = [&](const char* k, bool ok, const char* v) {
-        auto* ic = label(c, ok ? "+" : "x", ok ? kGreen : kRed, fontBody());
+        auto* ic = label(c, ok ? "+" : "x", ok ? kGreen : kRed, fontSmall());
         lv_obj_align(ic, LV_ALIGN_TOP_LEFT, 8, y);
         auto* kl = label(c, k, kTextDim, fontSmall());
-        lv_obj_align(kl, LV_ALIGN_TOP_LEFT, 20, y + 2);
+        lv_obj_align(kl, LV_ALIGN_TOP_LEFT, 20, y);
         auto* vl = label(c, v, kText, fontSmall(), 150);
-        lv_obj_align(vl, LV_ALIGN_TOP_LEFT, 150, y + 2);
-        y += 14;
+        lv_obj_align(vl, LV_ALIGN_TOP_LEFT, 150, y);
+        y += 13;
     };
     const std::string dl = e ? a.core.downloadedPath(*e) : "";
     const bool chipOk = e && a.core.effectiveChip() && ((a.core.effectiveChip() == fm1::kJedecNew && (e->chip == fm1::ChipSupport::New || e->chip == fm1::ChipSupport::Any)) || (a.core.effectiveChip() == fm1::kJedecOld && (e->chip == fm1::ChipSupport::Old || e->chip == fm1::ChipSupport::Any)));
@@ -450,7 +450,7 @@ void buildFlash(App& a) {
 
     // progress bar
     auto* bar = box(c, 300, 10, kPanel2, 3);
-    lv_obj_align(bar, LV_ALIGN_TOP_LEFT, 8, 104);
+    lv_obj_align(bar, LV_ALIGN_TOP_LEFT, 8, 100);
     const int pct = a.core.flashPercent();
     if (pct > 0) {
         auto* fill = box(bar, std::max(2, 300 * pct / 100), 10, kGreen, 3);
@@ -460,7 +460,7 @@ void buildFlash(App& a) {
     auto* ml = label(c, msg.c_str(), a.core.flashBusy() ? kAccent : kAmber, fontSmall(), 300);
     lv_obj_set_height(ml, 12);
     lv_label_set_long_mode(ml, LV_LABEL_LONG_DOT);
-    lv_obj_align(ml, LV_ALIGN_TOP_LEFT, 8, 94);
+    lv_obj_align(ml, LV_ALIGN_TOP_LEFT, 8, 110);
 }
 
 void buildSettings(App& a) {
@@ -482,7 +482,6 @@ void buildSettings(App& a) {
     item("Catalog", std::to_string(a.core.catalog.entries.size()) + " entries", kAccent);
     item("Updated", a.core.catalog.updated, kTextDim);
     item("Source", a.core.catalog.source.empty() ? "-" : std::filesystem::path(a.core.catalog.source).filename().string(), kTextDim);
-    item("Data dir", a.core.paths.root(), kTextDim);
     auto* attr = label(c, "Unofficial. FM-1 is a trademark of M-VAVE.", kTextDim, fontSmall(), 300);
     lv_obj_align(attr, LV_ALIGN_BOTTOM_LEFT, 10, -1);
 }

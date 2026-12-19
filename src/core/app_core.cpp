@@ -319,6 +319,14 @@ void AppCore::flashWorker(std::string pkgPath, std::string /*identity*/, std::st
             return;
         }
     }
+    // Test mode: no hardware, simulate a successful flash for UI capture only.
+    if (std::getenv("FM1ZERO_FAKE_FLASH")) {
+        flMessage_ = "simulated (test mode): would write " + meta.product;
+        flPercent_ = 100;
+        flRunning_ = false;
+        flDone_ = true;
+        return;
+    }
     // Open the device MIDI port (from last check) or probe ports.
     std::string port;
     if (!device.portName.empty()) port = device.portName;
