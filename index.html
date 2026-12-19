@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM-1Zero - FM-1 firmware store, checker and flasher for Cardputer Zero</title>
+  <meta name="description" content="FM-1Zero is an unofficial M-VAVE FM-1 firmware manager for Cardputer Zero: chip-filtered Firmware Hub store with SHA-256 verification, USB-MIDI device checker, slow-motion emulator preview, safe flash preflight and rescue backup.">
+  <meta name="theme-color" content="#0d0b14">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="FM-1Zero home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        FM-1ZERO
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#why">Why</a>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#safety">Safety</a>
+        <a href="#install">Install</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+      <a class="btn btn-ghost btn-small" href="https://github.com/NaustudentX18/fm1zero">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Cardputer Zero app - unofficial FM-1 firmware manager</p>
+          <h1 id="hero-title"><span class="grad">FM-1Zero</span></h1>
+          <p class="lede">Browse, verify and flash M-VAVE FM-1 firmwares from <strong>The Firmware Hub</strong>, right on a Cardputer Zero. The store hides packages built for the other flash chip, the checker identifies the unit over USB-MIDI, and an on-device emulator gives you a slow-motion preview before anything touches the synth.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#install">Install on Cardputer Zero <span class="arrow" aria-hidden="true">-&gt;</span></a>
+            <a class="btn btn-ghost" href="#screenshots">See real screenshots</a>
+          </div>
+          <ul class="badges" aria-label="Project facts">
+            <li><b>v0.1.0</b> preview</li>
+            <li><b>517</b> catalog entries</li>
+            <li><b>2</b> flash-chip variants</li>
+            <li><b>MIT</b> own code</li>
+          </ul>
+          <p class="fine">Unofficial project. FM-1 is a trademark of M-VAVE. The emulator is a slow-motion preview, and the hardware flash path is still being verified on a real unit.</p>
+        </div>
+
+        <figure class="hero-shot">
+          <div class="screen">
+            <img src="img/home.png" width="320" height="170" alt="FM-1Zero home screen on Cardputer Zero showing six tiles: Store, Check device, Preview, Flash, Settings and Rescue">
+          </div>
+          <figcaption>Real 320x170 capture - FM-1Zero home</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="strip" aria-label="Catalog snapshot at a glance">
+      <div class="wrap stats">
+        <div class="stat"><strong>517</strong><span>Firmware Hub entries in the bundled snapshot</span></div>
+        <div class="stat"><strong>437 / 65 / 15</strong><span>Entries marked new / old / any chip before beta filtering</span></div>
+        <div class="stat"><strong>275</strong><span>Stable new-chip entries offered to a new unit by default</span></div>
+        <div class="stat"><strong>1 MiB</strong><span>Full flash read twice and compared before rescue writes</span></div>
+      </div>
+    </div>
+
+    <section class="section" id="why" aria-labelledby="why-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Why this app exists</p>
+          <h2 id="why-title">The FM-1 ships with one of two flash chips. Firmware for the other chip does not always say so.</h2>
+          <p class="lead">Both parts are 1 MiB SPI NOR and both look like an FM-1 from the outside. A package built for one chip can load on the other and still misbehave: saves are silently refused and firmware updates do not stick. The chip has to be identified before you choose a package, not after.</p>
+        </div>
+
+        <div class="chip-grid">
+          <article class="chip-card chip-old" aria-labelledby="chip-old-title">
+            <span class="chip-tag">Old hardware</span>
+            <h3 id="chip-old-title">Puya P25Q80</h3>
+            <p class="chip-part">The "old" FM-1 flash part. Firmware Hub entries are tagged <code>chip: old</code>.</p>
+            <div class="jedec"><span>JEDEC ID</span><strong>0x856014</strong></div>
+            <ul class="chip-facts">
+              <li><b>Marker colour in FM-1Zero:</b> amber, <code>OLD</code>.</li>
+              <li><b>Store rule:</b> a new-chip unit never sees <code>chip: old</code> packages.</li>
+              <li><b>Compatible entries:</b> <code>old</code> or <code>any</code>.</li>
+              <li><b>This project's unit:</b> old-chip hardware is not the author's test unit, so extra care applies.</li>
+            </ul>
+          </article>
+
+          <div class="vs" aria-hidden="true">VS</div>
+
+          <article class="chip-card chip-new" aria-labelledby="chip-new-title">
+            <span class="chip-tag">New hardware</span>
+            <h3 id="chip-new-title">UCUN UC25HQ80</h3>
+            <p class="chip-part">The "new" FM-1 flash part. Firmware Hub entries are tagged <code>chip: new</code>.</p>
+            <div class="jedec"><span>JEDEC ID</span><strong>0xB36014</strong></div>
+            <ul class="chip-facts">
+              <li><b>Marker colour in FM-1Zero:</b> cyan, <code>NEW</code>.</li>
+              <li><b>Store rule:</b> a new-chip unit sees <code>chip: new</code> and <code>chip: any</code> only.</li>
+              <li><b>Compatible entries:</b> <code>new</code> or <code>any</code>.</li>
+              <li><b>This project's unit:</b> the author's hardware is the new-chip variant.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="callout">
+          <h3>Wrong-chip firmware is a quiet failure, not a warning</h3>
+          <p>A package can boot and look normal while saving and updating are broken. That is why FM-1Zero treats the JEDEC ID as a hard gate: the store filters on it, the flash screen shows the match, and the write path refuses a package that does not match the reported or user-confirmed chip.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">What is in the app</p>
+          <h2 id="features-title">A complete loop from "which firmware?" to a verified write.</h2>
+          <p class="lead">Six connected pieces on one 320x170 screen. Keyboard first, offline-capable, and deliberately cautious about the one step that can brick a synth.</p>
+        </div>
+
+        <div class="features">
+          <article class="feature accent-cyan">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/><path d="M8 13h8"/><path d="M8 16h5"/></svg>
+            </div>
+            <h3>Store, chip-filtered</h3>
+            <p>The bundled Firmware Hub snapshot has 517 entries. The list only shows packages allowed for the detected or user-set chip, marks <code>NEW</code> / <code>OLD</code> / <code>ANY</code>, hides beta builds by default, and shows maker, kind, version and licence on the detail screen.</p>
+          </article>
+
+          <article class="feature accent-magenta">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/><path d="M5 5l2 2"/><path d="M19 5l-2 2"/></svg>
+            </div>
+            <h3>Device checker</h3>
+            <p>Scans USB-MIDI raw ports, sends the FM-1 handshake and parses the identity text, running/loader mode and flash JEDEC ID. Reports <code>UCUN UC25HQ80 (0xB36014)</code> or <code>Puya P25Q80 (0x856014)</code> with a chip-source badge.</p>
+          </article>
+
+          <article class="feature accent-violet">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M10 10l5 2-5 2z"/><path d="M8 21h8"/></svg>
+            </div>
+            <h3>Emulator preview</h3>
+            <p>Boots a downloaded package in the vendored <code>fm1-emu 0.6.0</code> with the matching flash part and shows the 240x240 FM-1 panel on the Cardputer screen. Expect roughly 0.2-0.6x real time: this is a look-before-you-flash preview, not real-time play.</p>
+          </article>
+
+          <article class="feature accent-green">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 7.6-8 9-4.6-1.4-8-4-8-9V6z"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
+            </div>
+            <h3>Safe flash wizard</h3>
+            <p>Preflight requires a connected FM-1, a known chip, a matching package, a verified download and a backup on file. The package is checked against its SHA-256 before use, and the write runs over USB-MIDI with a progress bar and a clear do-not-unplug warning.</p>
+          </article>
+
+          <article class="feature accent-amber">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v7a7 7 0 0014 0V4"/><path d="M5 7h4"/><path d="M15 7h4"/><path d="M12 18v3"/></svg>
+            </div>
+            <h3>Rescue and full backup</h3>
+            <p>Guides the FM-1 into download mode (<code>WL80UBOOT1.00</code>), where a full 1 MiB flash backup is read twice, compared and saved. The Flash screen blocks writes until a backup <code>.bin</code> exists. Stock and community packages are written only after a backup exists. Restore via the helper script is command-line only in v0.1.</p>
+          </article>
+
+          <article class="feature accent-red">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 4 7-9"/><path d="M4 21h16"/><path d="M15 7h5v5"/></svg>
+            </div>
+            <h3>Roadmap, on screen</h3>
+            <p>The Settings screen and the project docs carry an explicit plan: interactive preview key mapping and catalog sync next, then the download-mode write path and backup verify UI, then SMK-37 filtering. Check the roadmap below for what is live and what is planned.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screenshots" aria-labelledby="screenshots-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Real captures</p>
+          <h2 id="screenshots-title">Every screenshot is the actual app at 320x170.</h2>
+          <p class="lead">Captured from the desktop simulator or the physical Cardputer Zero. No mockups, no staged data, no filters.</p>
+        </div>
+
+        <div class="gallery">
+          <figure class="shot">
+            <img src="img/store.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero Store screen filtered to the NEW chip, showing 275 firmwares with beta off, including A22, ABYSS, AETHER-FM1 and After Images">
+            <figcaption><strong>Store</strong><span>Filtered to the NEW chip with beta builds off. Each row carries a chip badge and version.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/detail.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero firmware detail screen for A22 v1.0.1 showing NEW chip badge, MIT licence, package identity and downloaded sha256 ok status">
+            <figcaption><strong>Firmware detail</strong><span>Maker, licence, identity, package size and the verified download state.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/detail-afterimages.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero firmware detail screen for After Images 3.11, an MPL-2.0 synth with a NEW chip badge, not yet downloaded">
+            <figcaption><strong>Before download</strong><span>A second detail view: After Images 3.11, MPL-2.0, chip NEW, package SHA-256 shown.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/check.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero Device check screen showing status, identity, mode, flash chip and chip source fields">
+            <figcaption><strong>Device check</strong><span>The USB-MIDI checker before a unit is attached: identity, mode and chip are all explicit.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/preview.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero Preview screen showing the zp12 firmware's emulated panel beside its slow-motion speed indicator">
+            <figcaption><strong>Emulator preview</strong><span>A real emulated frame from zp12 with the slow-motion speed badge beside it.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/flash.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero Flash screen with preflight rows for device, chip, chip match, package and sha256, and backup, with a do not unplug warning">
+            <figcaption><strong>Flash preflight</strong><span>All five gates visible at once. Red rows block the write before anything starts.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/rescue.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero Rescue screen listing download-mode key combinations and stating that no backup exists yet">
+            <figcaption><strong>Rescue and backup</strong><span>Download-mode steps, the full-flash read-back rule and the backup status.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/settings.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero Settings screen showing beta firmwares off, preview audio on, 517 catalog entries, snapshot date and data directory">
+            <figcaption><strong>Settings</strong><span>Beta visibility, preview audio, catalog size and snapshot date in one place.</span></figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img src="img/home.png" width="320" height="170" loading="lazy" decoding="async" alt="FM-1Zero home screen on a physical Cardputer Zero">
+            <figcaption><strong>Home on hardware</strong><span>The real Cardputer Zero capture: Store, Check, Preview, Flash, Settings, Rescue.</span></figcaption>
+          </figure>
+        </div>
+
+        <figure class="panel-feature">
+          <img src="img/panel.png" width="480" height="480" loading="lazy" decoding="async" alt="Raw 240x240 FM-1 emulator panel frame from the A22 firmware, showing a colourful key and modulation display">
+          <figcaption>
+            <h3>What the emulator actually renders</h3>
+            <p>FM-1Zero fits the FM-1's 240x240 panel into the Cardputer Zero screen next to a status column. This raw panel frame is from a booted A22 image under the same emulator build used for preview.</p>
+            <p>The emulator is an ARM Cortex-M0 interpreter, so it runs at roughly 0.2-0.6x real time on the Cardputer Zero. Use it to check that a firmware starts and draws; do not expect it to play in time.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="safety" aria-labelledby="safety-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Safety model</p>
+          <h2 id="safety-title">Five preflight gates, then a backup, then a write.</h2>
+          <p class="lead">The flash screen is a checklist, not a single button. Every row must be green before Enter starts a write, and the rescue backup is a hard prerequisite.</p>
+        </div>
+
+        <div class="safety-grid">
+          <ol class="steps">
+            <li>
+              <div>
+                <h3>Device present</h3>
+                <p>The checker must have found an FM-1 and stored its identity and MIDI port. No device, no write.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Chip known</h3>
+                <p>A JEDEC ID from the handshake, or an explicit user-set chip in Check device. Unknown blocks the write.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Package matches the chip</h3>
+                <p>New accepts <code>new</code> or <code>any</code>; old accepts <code>old</code> or <code>any</code>. A mismatch is blocked in the UI and the store never offers it.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Package and SHA-256</h3>
+                <p>A download is stored only if its SHA-256 matches the catalog. A mismatch deletes the partial file and reports the rejection.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Backup on file</h3>
+                <p>At least one <code>.bin</code> backup must exist in the data directory. The Rescue screen is the only place to create one.</p>
+              </div>
+            </li>
+          </ol>
+
+          <aside aria-label="Blocked actions and honest limitations">
+            <div class="block-card">
+              <h3>Blocked by design</h3>
+              <p>These are explicit checks in the current source, not aspirations:</p>
+              <ul class="block-list">
+                <li>Starting a write with no FM-1 connected.</li>
+                <li>Starting a write with an unknown flash chip.</li>
+                <li>Writing a package whose chip does not match the unit.</li>
+                <li>Writing a package that was not downloaded and SHA-256 verified.</li>
+                <li>Writing without a backup <code>.bin</code> on file.</li>
+                <li>Downloading a file whose SHA-256 does not match the catalog.</li>
+              </ul>
+            </div>
+
+            <div class="honest">
+              <h3>Honest status</h3>
+              <p>The emulator is a slow-motion preview at roughly 0.2-0.6x real time, not a playable instrument. The USB-MIDI flash protocol is implemented and the preflight is enforced, but the hardware flash path is still being verified on a real unit. Treat rescue and flashing as beta until that verification is published.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Install</p>
+          <h2 id="install-title">Three ways to get it onto a Cardputer Zero.</h2>
+          <p class="lead">The device build targets aarch64 Linux and is packaged as a Debian <code>.deb</code>. The host build runs the same LVGL UI in an SDL window for development.</p>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-card">
+            <div class="install-top">
+              <h3>Debian package</h3>
+              <span class="pill pill-live">v0.1.0</span>
+            </div>
+            <p>Built with the CardputerZero cross preset. The package installs the binary, APPLaunch entry, catalog, emulator binaries and fonts.</p>
+            <p class="cmd-label">Build</p>
+            <pre><code>cpz-cmake --preset cp0-cross
+cpz-cmake --build --preset cp0-cross-rel
+cpack --preset cp0-cross-deb</code></pre>
+            <p class="cmd-label">Install on device</p>
+            <pre><code>sudo apt install --no-install-recommends \
+  ./dist/fm1zero_0.1.0_rev1_arm64.deb</code></pre>
+            <p>A copy is produced in <code>dist/</code>. Install it from the Cardputer Zero's own shell or copy it over first.</p>
+          </article>
+
+          <article class="install-card">
+            <div class="install-top">
+              <h3>czdev store</h3>
+              <span class="pill pill-planned">Planned</span>
+            </div>
+            <p>The app metadata and four 320x170 screenshots are already in place for the CardputerZero application store. Publishing through <code>czdev</code> is on the v0.3 roadmap, not done yet.</p>
+            <p class="cmd-label">Expected flow once published</p>
+            <pre><code>czdev install fm1zero</code></pre>
+            <p>Use the <code>.deb</code> above or build from source in the meantime. Do not treat a store listing as available until it appears.</p>
+          </article>
+
+          <article class="install-card">
+            <div class="install-top">
+              <h3>Build from source</h3>
+              <span class="pill pill-live">MIT</span>
+            </div>
+            <p>C++17 and LVGL 9.5, configured with CMake presets. The host build needs SDL3 and the usual LVGL dependencies; the device build uses the CardputerZero BSP.</p>
+            <p class="cmd-label">Host, x86-64 Linux</p>
+            <pre><code>git clone https://github.com/NaustudentX18/fm1zero
+cd fm1zero
+cmake --preset linux-x86-64
+cmake --build --preset linux-x86-64-rel</code></pre>
+            <p>The host simulator is useful for browsing the UI and captures. Emulator preview on the host is limited to the bundled arm64 binaries unless you provide your own.</p>
+          </article>
+        </div>
+
+        <div class="data-note">
+          <span><strong>Data directory:</strong> <code>~/.local/share/fm1zero</code> (or <code>$XDG_DATA_HOME/fm1zero</code>, or <code>$FM1ZERO_HOME</code>).</span>
+          <span>Contains <code>catalog.json</code>, <code>device.json</code>, <code>settings.txt</code>, <code>packages/</code>, <code>backups/</code>, <code>probes/</code> and <code>logs/</code>.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compatibility" aria-labelledby="compat-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Firmware compatibility</p>
+          <h2 id="compat-title">What a unit is offered, given its chip.</h2>
+          <p class="lead">The counts below come from the bundled 2026-12-19 snapshot: 437 entries marked <code>new</code>, 65 marked <code>old</code> and 15 marked <code>any</code>. Beta builds are hidden until enabled.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compat">
+            <caption>Store filter rules and counts from <code>assets/catalog.json</code> (517 entries, snapshot 2026-12-19 06:03 UTC).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Unit chip</th>
+                <th scope="col">JEDEC ID</th>
+                <th scope="col">Chip tags accepted</th>
+                <th scope="col">Stable entries</th>
+                <th scope="col">With beta on</th>
+                <th scope="col">Wrong-chip packages</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="pill pill-new">New</span> UCUN UC25HQ80</td>
+                <td class="num">0xB36014</td>
+                <td><code>new</code>, <code>any</code></td>
+                <td class="num">275</td>
+                <td class="num">452</td>
+                <td class="no">Hidden and blocked</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-old">Old</span> Puya P25Q80</td>
+                <td class="num">0x856014</td>
+                <td><code>old</code>, <code>any</code></td>
+                <td class="num">51</td>
+                <td class="num">80</td>
+                <td class="no">Hidden and blocked</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-any">Unknown</span> no check yet</td>
+                <td class="num">-</td>
+                <td><code>any</code> only</td>
+                <td class="num">11</td>
+                <td class="num">15</td>
+                <td class="maybe">Chip-specific hidden</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="notes">
+          <li>"Stable" means <code>beta</code> is false; enable beta with <code>B</code> in the Store or in Settings.</li>
+          <li>An unknown chip shows only entries marked <code>any</code>, and keeps the flash screen blocked until a chip is reported or set.</li>
+          <li>Compatibility tags are the Hub's catalogue metadata, not a test result on every physical unit. The SHA-256 check proves the file matches the catalogue, not that the firmware is correct for your hardware.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Roadmap</p>
+          <h2 id="roadmap-title">What is real now, and what comes next.</h2>
+          <p class="lead">The full version lives in <code>docs/ROADMAP.md</code>. This page repeats the same four lanes so the marketing copy cannot drift ahead of the work.</p>
+        </div>
+
+        <div class="roadmap">
+          <article class="phase phase-now">
+            <p class="phase-label">Now - v0.1</p>
+            <h3>Store, checker, preview, flash, rescue backup</h3>
+            <ul>
+              <li>Store with 517-entry bundled Hub snapshot, chip filter, beta toggle, search field plumbing, detail view and SHA-256 download verification.</li>
+              <li>USB-MIDI device checker with identity, mode and JEDEC chip reporting, plus manual chip fallback.</li>
+              <li>Slow-motion emulator preview (0.2-0.6x) with audio toggle and the preview capture in this page.</li>
+              <li>Flash preflight and USB-MIDI write path; hardware verification still in progress.</li>
+              <li>Rescue instructions and 1 MiB backup prerequisite.</li>
+            </ul>
+          </article>
+
+          <article class="phase phase-next">
+            <p class="phase-label">Next - v0.2</p>
+            <h3>Preview interaction and catalog freshness</h3>
+            <ul>
+              <li>Interactive preview key mapping on the Cardputer keyboard, with an on-screen legend.</li>
+              <li>Catalog daily sync, gated to at most one fetch per 24 hours with an identifying User-Agent.</li>
+              <li>Preview snapshots and a clearer preview status line.</li>
+            </ul>
+          </article>
+
+          <article class="phase phase-later">
+            <p class="phase-label">Later - v0.3 and v0.4</p>
+            <h3>Rescue writes, backups, store publish, more devices</h3>
+            <ul>
+              <li><strong>v0.3:</strong> Rescue-screen write path for stock and community packages, using the helper that already supports restore from the command line.</li>
+              <li><strong>v0.3:</strong> backup verify UI and in-app restore flow built on the 1 MiB double read.</li>
+              <li><strong>v0.3:</strong> publish to the CardputerZero store through <code>czdev</code>.</li>
+              <li><strong>v0.4:</strong> SMK-37 device filtering, starting with catalog metadata separation.</li>
+            </ul>
+          </article>
+
+          <article class="phase phase-ideas">
+            <p class="phase-label">Ideas - not committed</p>
+            <h3>Would be nice, not scheduled</h3>
+            <ul>
+              <li>Automated boot smoke-test result shown on the detail screen.</li>
+              <li>WAV recording and snapshots from preview.</li>
+              <li>Maker repo links and external installer hand-off from the detail view.</li>
+              <li>Checksums visible for backups, not just packages.</li>
+            </ul>
+          </article>
+        </div>
+        <p class="roadmap-foot">Current release: <strong>v0.1.0</strong> preview. v0.1 hardware flashing is still being verified on a real unit.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="Project credits and licence">
+    <div class="wrap">
+      <div class="footer-cta">
+        <div>
+          <h2>Bring a firmware home.</h2>
+          <p>Source, issues and release notes live on GitHub.</p>
+        </div>
+        <div class="cta-row cta-row-footer">
+          <a class="btn btn-primary" href="https://github.com/NaustudentX18/fm1zero">NaustudentX18/fm1zero <span class="arrow" aria-hidden="true">-&gt;</span></a>
+          <a class="btn btn-ghost" href="https://thefirmwarehub.com">The Firmware Hub</a>
+        </div>
+      </div>
+
+      <p class="attrib-line">Firmware list: The Firmware Hub - thefirmwarehub.com (CC BY 4.0; filtered and reformatted)</p>
+
+      <div class="footer-grid">
+        <div>
+          <div class="brand-row">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <strong>FM-1ZERO</strong>
+          </div>
+          <p>An unofficial, independent FM-1 firmware manager for Cardputer Zero. Own code is MIT licensed; the Firmware Hub catalogue is CC BY 4.0; each firmware stays under its maker's licence.</p>
+        </div>
+
+        <div>
+          <h3>Sources and credits</h3>
+          <ul>
+            <li><a href="https://thefirmwarehub.com">The Firmware Hub</a> - catalogue (CC BY 4.0; filtered and reformatted)</li>
+            <li><a href="https://github.com/joakimeriksson/fm1-emu">joakimeriksson/fm1-emu</a> - vendored emulator, MIT</li>
+            <li>Rescue helper adapted from fm1-base (Charles Vestal, MPL-2.0)</li>
+            <li><a href="https://github.com/NaustudentX18/fm1zero">NaustudentX18/fm1zero</a> - source and issues</li>
+            <li>Author: forest (<a href="https://github.com/NaustudentX18">@NaustudentX18</a>)</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Project</h3>
+          <ul>
+            <li><a href="#why">Why two chips matter</a></li>
+            <li><a href="#safety">Safety model</a></li>
+            <li><a href="#install">Install and build</a></li>
+            <li><a href="#roadmap">Roadmap</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <p><strong>Unofficial disclaimer:</strong> FM-1Zero is not affiliated with, endorsed by or sponsored by M-VAVE. FM-1 is a trademark of M-VAVE. All firmware names, card text and screenshots belong to their respective makers.</p>
+        <p><strong>Emulator note:</strong> the preview runs at roughly 0.2-0.6x real time and is for inspection only. The hardware flash path is still being verified on a real unit. Back up before writing, and do not flash hardware you cannot afford to recover.</p>
+        <p><strong>Licences:</strong> FM-1Zero own code is MIT. The Firmware Hub catalogue is CC BY 4.0. fm1-emu is MIT. Individual firmware licences belong to their makers; see each entry and its repository.</p>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Copyright 2026 forest</span>
+        <span>Built for Cardputer Zero - 320x170 - offline-ready static page</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
