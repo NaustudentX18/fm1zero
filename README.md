@@ -1,521 +1,185 @@
-<p align="center">
-  <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="./screenshot/app-simulator-dark-darwin.png"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="./screenshot/app-simulator-light-darwin.png"
-    />
-  <img
-    src="./screenshot/app-simulator-light-darwin.png"
-    alt="CardputerZero Template running in the desktop simulator"
-    width="315"
-  />
-  </picture>
-</p>
+# FM-1Zero
 
-<div align="center">
-    <h1>CardputerZero Application Template</h1>
-</div>
+Unofficial M-VAVE FM-1 firmware manager for Cardputer Zero: browse a
+chip-filtered store from The Firmware Hub, check the connected FM-1 over
+USB-MIDI, preview a firmware in a slow-motion emulator, and flash it behind a
+five-point preflight with a full-flash backup prerequisite.
 
-<div align="center">
-  <p>A simple starter template for building embedded Linux GUI applications with LVGL and CMake.</p>
-</div>
+FM-1 is a trademark of M-VAVE. FM-1Zero is not affiliated with, endorsed by or
+sponsored by M-VAVE.
 
-<p align="center" style="margin: 20px 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">
-  <img src="https://img.shields.io/badge/SDL3-173B73?style=flat-square&logo=sdl&logoColor=white" alt="SDL3" />
-  <img src="https://img.shields.io/badge/CMake-064F8C?style=flat-square&logo=cmake&logoColor=white" alt="CMake" />
-  <img src="https://img.shields.io/badge/LVGL-2A9FD6?style=flat-square&logo=lvgl&logoColor=white" alt="LVGL" />
-  <img src="https://img.shields.io/badge/Raspberry%20Pi-A22846?style=flat-square&logo=raspberrypi&logoColor=white" alt="Raspberry Pi" />
-</p>
+![FM-1Zero home screen on Cardputer Zero](screenshot/fm1zero-home.png)
 
-<p align="center">
-  <a href="https://discord.gg/ysQAWBUE9Q">
-    <img
-      src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white"
-      alt="Join Discord"
-    />
-  </a>
-</p>
-It is intended to be used as a clean development baseline: desktop builds use an SDL hardware-accelerated compositor for fast UI preview, while device builds use the Linux/LVGL platform drivers.
+## Features
 
-## Project Overview
+- **Store, chip-filtered and verified.** Bundled snapshot of The Firmware Hub
+  catalogue (517 entries, snapshot 2026-12-19 06:03 UTC; CC BY 4.0, filtered
+  and reformatted). Only packages compatible with the unit's flash chip are
+  listed. Downloads are accepted only when their SHA-256 matches the catalogue.
+- **Device checker.** Reads the FM-1 identity, mode and flash JEDEC ID over
+  USB-MIDI and stores the result with a chip source (`reported`, `user_set` or
+  `unknown`).
+- **Emulator preview.** Boots a downloaded package in vendored `fm1-emu 0.6.0`
+  (arm64, MIT) with the matching flash part and shows the 240x240 panel on the
+  Cardputer Zero screen. This is a slow-motion preview at roughly 0.2-0.6x real
+  time, not a playable instrument.
+- **Safe flash wizard.** Five preflight rows must pass before a write: device
+  present, chip known, package chip match, downloaded package with SHA-256
+  verification, and a backup on file. The USB-MIDI write path then runs with
+  progress and a do-not-unplug warning. Hardware flashing is still being
+  verified on a real unit; treat v0.1 flashing as beta.
+- **Rescue and full backup.** For the `WL80UBOOT1.00` download mode: guides
+  entry with OCT- at power-on (or OCT- + OCT+ for 5 seconds when Felucca/SLOOP
+  is running), and requests a full 1 MiB backup that must exist before any
+  flash. The backup helper reads the flash twice, compares SHA-256 and saves a
+  timestamped `.bin`. The helper script (`tools/fm1_rescue_dl.py`, installed
+  when present in the build) also has `info` and `restore` subcommands (restore
+  is command-line only; the Rescue screen does not invoke it yet).
+- **On-device settings.** Beta visibility, preview audio, catalogue count,
+  snapshot date, data directory and the trademark notice.
 
-In this example project, we used small MVVM-style structure around LVGL:
+## Screenshots
 
-- **UI layer**: screens and widgets are implemented with LVGL objects. `BaseScreen` owns the page root, title bar, nav bar, and page content. Widgets derive from `BaseWidgets` and expose a `build()` entry point.
-- **Data model**: `BaseModel` stores application state such as current page and theme mode.
-- **View model**: `BaseViewModel` exposes model state as LVGL observer subjects and provides UI actions such as page switching, counter updates, theme toggle, and quit request.
-- **Reactive/data binding**: `src/reactive` wraps LVGL observer subjects and common bindings so labels, styles, flags, widget values, and events can be connected to application state.
-- **Data flow**: user input triggers widget callbacks, callbacks update `BaseViewModel`, view model publishes subjects, and bound UI objects refresh automatically through LVGL observers.
-- **Platform layer**: platform code owns Linux input integration and other hardware-facing services. The nav bar maps hardware/keyboard keys `4` to `8`, plus `ESC` for quit.
+Real 320x170 captures from the app and a physical Cardputer Zero.
 
-Current demo UI:
+| Home | Store |
+| --- | --- |
+| ![FM-1Zero home](screenshot/fm1zero-home.png) | ![FM-1Zero store](screenshot/fm1zero-store.png) |
+| **Firmware detail** | **Emulator preview** |
+| ![FM-1Zero firmware detail](screenshot/fm1zero-detail.png) | ![FM-1Zero preview](screenshot/fm1zero-preview.png) |
 
-- Page 1: Hello World, font weight toggle, LVGL version info, light/dark theme toggle, page navigation.
-- Page 2: Counter page, increment/decrement actions, simple page navigation.
+More captures, including the checker, flash preflight, settings, rescue screen
+and an emulator panel frame, are in `site/img/` and on the landing page
+(`site/index.html`, which opens directly from `file://`).
 
-## Repository Layout
+## Why two flash chips matter
 
-```text
-.
-├── assets/                 # Runtime assets used by the app
-│   ├── applications/       # Desktop/app launcher metadata
-│   ├── audio/              # Audio resources
-│   ├── fonts/              # TTF fonts loaded through FreeType
-│   └── images/             # Image resources
-├── screenshot/             # Simulator screenshots for supported desktop platforms
-├── src/
-│   ├── app/                # Application lifecycle, asset loading, screen management
-│   ├── config/             # LVGL config headers for desktop and device builds
-│   ├── logger/             # Project logging wrapper
-│   ├── model/              # Base application data model
-│   ├── platform/           # Platform input/hardware integration
-│   ├── reactive/           # LVGL observer subjects and binding helpers
-│   ├── view/               # Theme, UI constants, screens, and widgets
-│   │   ├── screens/        # Page-level LVGL screens
-│   │   └── widgets/        # Reusable LVGL widgets such as nav bar and icon button
-│   ├── viewmodel/          # BaseViewModel and UI-facing actions/state subjects
-│   └── main.cpp            # Program entry point
-├── CMakeLists.txt          # Build graph, dependencies, options, targets
-├── CMakePresets.json       # Desktop/device configure and build presets
-└── README.md
-```
+FM-1 units ship with one of two 1 MiB SPI flash parts:
 
-### Modules
-
-- `src/app/asset_manager.*`: resolves runtime assets from the optional CMake asset root, source tree `assets/`, and installed `/usr/share/<APP_NAME>/` path.
-- `src/app/screen_manager.cpp`: switches LVGL screens when the current page subject changes.
-- `src/app/desktop_simulator_frame.*`: owns the desktop SDL window, renderer, high-resolution shell textures, input, and LVGL texture composition.
-- `src/config/lv_conf_desktop.h`: desktop LVGL rendering settings.
-- `src/config/lv_conf_cm0.h`: embedded Linux/CardputerZero LVGL settings.
-- `src/platform/linux_input.*`: Linux evdev keypad support and desktop SDL keyboard routing for nav buttons.
-- `src/reactive/subjects.*`: typed wrappers around LVGL subjects.
-- `src/reactive/bindings.*`: helper bindings for labels, theme, widget values, flags, states, and events.
-- `src/view/widgets/navbar.*`: bottom navigation bar and icon-button action mapping.
-- `src/view/widgets/icon_button.*`: transparent icon button with font/color/theme support.
-
-## Build Options
-
-Common CMake cache options:
-
-| Option | Default | Description |
-| --- | --- | --- |
-| `USE_DESKTOP` | `ON` | Build SDL desktop simulator when `ON`; build embedded Linux target when `OFF`. |
-| `APP_NAME` | `fm1zero` | Application name used by installed asset lookup. |
-| `APP_ASSETS_ROOT` | empty | Optional runtime asset root. Expected layout includes `fonts/`, `images/`, etc. |
-| `APP_CONFIG_FILE` | platform default | Optional config path. Defaults to `config/fm1zero.conf` for desktop builds and `/etc/fm1zero.conf` for device builds. |
-| `APP_KEY_INPUT_DEVICE` | empty | Optional Linux evdev device path, e.g. `/dev/input/event0`. Empty means auto-scan `/dev/input/event*`. |
-| `APP_FRAMEBUFFER_DEVICE` | `/dev/fb0` | Linux framebuffer device used by embedded builds when `APP_USE_DRM=OFF`. |
-| `APP_USE_DRM` | `OFF` | Use LVGL's Linux DRM/KMS backend instead of fbdev for embedded builds. |
-| `APP_DRM_DEVICE` | `/dev/dri/card0` | DRM device path used when `APP_USE_DRM=ON`. |
-| `APP_DRM_CONNECTOR_ID` | `-1` | DRM connector id used when `APP_USE_DRM=ON`; `-1` auto-selects. |
-
-Asset lookup order:
-
-1. `APP_ASSETS_ROOT` when provided by CMake
-2. source-tree `assets/` for development
-3. `/usr/share/<APP_NAME>/` for installed deployments
-
-Theme startup behavior is configured in `config/fm1zero.conf`:
-
-```ini
-[application]
-dark_mode=yes
-```
-
-Set `dark_mode` to `yes` or `no`. The parser also accepts `true`/`false` and `1`/`0`.
-Installed device builds use `/etc/fm1zero.conf` as the system default. Changing the theme
-from the navigation bar (keyboard shortcut `6`) writes a per-user override to
-`$XDG_CONFIG_HOME/fm1zero/fm1zero.conf`, or `~/.config/fm1zero/fm1zero.conf`
-when `XDG_CONFIG_HOME` is not set. The per-user file takes precedence on the next launch.
-
-## Desktop Builds
-
-Desktop builds are intended for fast UI development. LVGL renders at the device-native `320x170` resolution, while SDL composites that texture into a hardware-accelerated, high-DPI simulator window with the full-resolution device shell.
-
-Current dependencies info:
-
-| Dependency | Version | Source | Notes |
+| Variant | Part | JEDEC ID | Store tag |
 | --- | --- | --- | --- |
-| LVGL | `v9.5.0` | `CMakeLists.txt` FetchContent | Main GUI framework. |
-| fmt | `12.1.0` | System package manager or `vcpkg.json` override | Logging and formatted strings. |
-| libpng | `1.6.48` | System package manager or `vcpkg.json` override | PNG image decoding support for LVGL. |
-| libjpeg-turbo | `3.1.3` | System package manager or `vcpkg.json` override | JPEG image decoding support for LVGL. |
-| zlib | `1.3.1` | System package manager or `vcpkg.json` override | Compression dependency used by image libraries. |
-| SDL2 | `2.32.54` | System package manager or `vcpkg.json` override | Desktop simulator display and input backend. |
-| FreeType | `2.13.3` | System package manager or `vcpkg.json` override | Runtime TTF font rendering. |
+| Old | Puya P25Q80 | `0x856014` | `old` |
+| New | UCUN UC25HQ80 | `0xB36014` | `new` |
 
-> Windows vcpkg installs use the versions above through manifest mode, with the registry baseline pinned in `vcpkg-configuration.json`.
+Firmware built for the wrong chip can boot and still silently refuse saves and
+updates. FM-1Zero therefore filters the store by chip and blocks any write
+whose package does not match the reported (or explicitly user-set) chip. A new
+unit never sees `chip: old` entries; an unknown chip sees only `chip: any`
+entries and cannot flash.
 
-### Linux Desktop
+With beta builds off, the bundled snapshot offers 275 entries to a new unit
+and 51 to an old unit (452 and 80 with beta on). Counts come from the
+2026-12-19 snapshot; the exact table is on the landing page and in the guides.
 
-Debian/Ubuntu dependencies:
+## Controls
 
-```shell
-sudo apt update
-sudo apt install -y \
-  build-essential \
-  cmake \
-  ninja-build \
-  libpng-dev \
-  libjpeg-dev \
-  libfmt-dev \
-  libsdl2-dev \
-  libfreetype-dev \
-  zlib1g-dev
+Global: `Z` / `C` move, `Enter` select, `Esc` back, hold `Esc` on Home to exit.
+Arrow keys mirror movement on Home and Store.
+
+| Screen | Keys |
+| --- | --- |
+| Home | `Z`/`C` or arrows move between the six tiles; `Enter` opens; hold `Esc` exits. |
+| Store | `F`/`X` or up/down scroll; `Z`/`C` or left/right jump pages; `Enter` opens the detail screen; `B` toggles beta builds; `Esc` returns Home. |
+| Firmware detail | `Enter` downloads and verifies; `P` starts emulator preview; `F` opens Flash; `Esc` returns to Store. |
+| Check device | `Enter` runs the checker; `U` cycles the manual chip fallback; `Esc` returns Home. |
+| Preview | `Enter` boots the selected package in the emulator; `Esc` returns Home. |
+| Flash | `Enter` starts the write once all five preflight rows pass; `Esc` returns Home. |
+| Settings | `Enter` or `B` toggles beta builds; `A` toggles preview audio; `Esc` returns Home. |
+| Rescue | `B` starts a full backup request; `Esc` returns Home. |
+
+Download a package before preview or flashing: the detail screen marks it
+`downloaded (sha256 ok)` when verified. Preview also needs the arm64 emulator
+binaries installed or present in the emulator search path.
+
+## Build
+
+Device (aarch64 Cardputer Zero package):
+
+```sh
+cpz-cmake --preset cp0-cross
+cpz-cmake --build --preset cp0-cross-rel
+cpack --preset cp0-cross-deb
 ```
 
-> [!NOTE]
-> Minimal CMake version is 3.31.0 (in coordinate with Debian 13 trixie), for Ubuntu user you can install latest cmake via `snap`
-> and run following cmake command with `/snap/bin/cmake`.
+The package is written to `dist/` as `fm1zero_<version>_<rev>_<arch>.deb`.
+The current v0.1.0 build is `dist/fm1zero_0.1.0_rev1_arm64.deb`. Install on the
+device with:
 
+```sh
+sudo apt install --no-install-recommends ./dist/fm1zero_0.1.0_rev1_arm64.deb
+```
 
-Configure:
+Host (x86-64 Linux, SDL desktop simulator):
 
-```shell
+```sh
 cmake --preset linux-x86-64
+cmake --build --preset linux-x86-64-rel
+./build/linux-x86-64/Release/fm1zero
 ```
 
-Build:
-
-```shell
-cmake --build --preset linux-x86-64-dbg
-# alternatively, you can run release build
-# cmake --build --preset linux-x86-64-rel
-```
-
-Run:
-
-```shell
-./build/linux-x86-64/Debug/fm1zero
-# or launch release build
-# ./build/linux-x86-64/Release/fm1zero
-```
-
-### macOS Desktop
-
-Install the Apple command-line tools:
-
-```shell
-xcode-select --install
-```
-
-Install dependencies with Homebrew:
-
-```shell
-brew install \
-  cmake \
-  ninja \
-  libpng \
-  jpeg \
-  fmt \
-  sdl2 \
-  freetype \
-  dpkg \
-  zlib
-```
-
-Configure for Apple Silicon:
-
-```shell
-cmake --preset darwin-arm64
-```
-
-Build:
-
-```shell
-cmake --build --preset darwin-arm64-dbg
-# alternatively, you can run release build
-# cmake --build --preset darwin-arm64-rel
-```
-
-Run:
-
-```shell
-./build/darwin-arm64/Debug/fm1zero
-# or launch release build
-# ./build/darwin-arm64/Release/fm1zero
-```
-
-For Intel macOS, use the `darwin-x86-64` configure preset and matching build preset:
-
-```shell
-cmake --preset darwin-x86-64
-cmake --build --preset darwin-x86-64-dbg
-# alternatively, you can run release build
-# cmake --build --preset darwin-x86-64-rel
-./build/darwin-x86-64/Debug/fm1zero
-# or launch release build
-# ./build/darwin-x86-64/Release/fm1zero
-```
-
-### Windows Desktop
-
-Install CMake and Ninja:
-
-```powershell
-winget install Kitware.CMake
-winget install Ninja-build.Ninja
-```
-
-Install a C++ toolchain. Choose one of the following.
-
-MSVC Build Tools:
-
-```powershell
-winget install Microsoft.VisualStudio.BuildTools
-```
-
-In the Visual Studio installer, enable **Desktop development with C++** and make sure MSVC and a Windows SDK are selected.
-
-MinGW-w64:
-
-```powershell
-winget install BrechtSanders.WinLibs.POSIX.UCRT
-```
-Alternatively, you can download from [`winlibs`](https://winlibs.com/). 
-
-Install vcpkg:
-
-```powershell
-git clone https://github.com/microsoft/vcpkg.git C:\vcpkg
-C:\vcpkg\bootstrap-vcpkg.bat -disableMetrics
-```
-
-Configure environmental variables for current terminal:
-
-```
-$env:VCPKG_ROOT="C:\vcpkg"
-$env:PATH="$env:VCPKG_ROOT;$env:PATH"
-```
-
-> [!TIP]
-> Change `VCPKG_ROOT` to your vcpkg installation directory if it is located elsewhere.
->
-> These environment variables are **session-scoped**, meaning they only apply to the current terminal session.
-> Once the terminal is closed, the variables will be lost and need to be set again in a new session.
-> If you want to a persist environment variable
-> ```powershell
-> setx VCPKG_ROOT "C:\vcpkg"
-> ```
-
-
-Configure and build with MSVC:
-
-> [!IMPORTANT]
-> These steps require launching CMake from a **Developer Command Prompt** or **Developer PowerShell** provided by Visual Studio.
->
-> This ensures that the MSVC environment (compiler, linker, and Windows SDK paths) is properly initialized.
->
-> Without this environment setup, CMake may fail to detect or correctly configure the MSVC toolchain.
-
-```powershell
-cmake --preset win32-msvc
-cmake --build --preset win32-msvc-dbg
-.\build\msvc\Debug\fm1zero.exe
-
-# alternatively for release build
-# cmake --build --preset win32-msvc-rel
-# .\build\msvc\Release\fm1zero.exe
-```
-
-Configure and build with MinGW-w64:
-
-> [!IMPORTANT]
-> These steps require a properly configured MinGW-w64 toolchain in your system PATH.
->
-> Please ensure the following compilers are available in the current terminal session:
-> - gcc
-> - g++
-> - ld
-> - ar
->
-> You can verify the setup by running:
-> ```powershell
-> gcc --version
-> g++ --version
-> ```
->
-> If these commands are not recognized, you must add MinGW-w64 `bin` directory to your PATH before configuring CMake.
-
-```powershell
-cmake --preset win32-mingw64
-cmake --build --preset win32-mingw64-dbg
-.\build\mingw64\Debug\fm1zero.exe
-
-# alternatively for release build
-# cmake --build --preset win32-mingw64-rel
-#.\build\mingw64\Release\fm1zero.exe
-```
-> [!NOTE]
-> `VCPKG` will handle the dependencies during CMake configuration process automatically, 
-> this may take several minutes depend on you network connection.
-
-## CardputerZero Cross Build
-
-This preset builds an aarch64 Linux target from a host machine with an `aarch64-linux-gnu-gcc/g++` toolchain.
-The BSP at `.cache/sdk_bsp-src` is treated as a sysroot: headers, libraries, startup objects, and pkg-config metadata are resolved from that directory first.
-If that directory does not exist on the first configure, the toolchain downloads and extracts `sdk_bsp.tar.gz` automatically before CMake runs compiler checks.
-
-Install a cross compile toolchain:
-
-+ Debian
-
-```shell
-sudo apt install crossbuild-essential-arm64
-```
-+ MacOS
-
-```shell
-brew install aarch64-unknown-linux-gnu
-```
-
-> [!NOTE]
-> On Windows, it's recommended to use WSL for cross build
-> or you can download [cross compile tools](https://sysprogs.com/getfile/2542/raspberry64-gcc14.2.0.exe) and configure the `PATH` yourself
-
-Configure:
-
-```shell
-cmake --preset cp0-cross
-```
-
-Build:
-
-```shell
-cmake --build --preset cp0-cross-dbg
-# or release build
-# cmake --build --preset cp0-cross-rel
-```
-
-Deploy the release package to your device after filling in your device user and IP:
-
-```shell
-REMOTE_USER=<user> REMOTE_HOST=<device-ip> ./deploy.sh
-```
-
-By default, the debian package is copied to '$HOME' folder, normally it's under '/home/\<user\>'.
-
-On your device, install the copied package with `apt` and replace the package file name with the one you copied:
-
-```shell
-sudo apt install --no-install-recommends ./FM-1Zero_0.2.1_rev1_arm64.deb
-```
-
-
-## Development Guide
-
-### Navigation Keys
-
-The first page bottom nav bar maps hardware/keyboard keys from left to right:
-
-| Key | Nav item |
-| --- | --- |
-| `4` | First icon button |
-| `5` | Second icon button |
-| `6` | Third icon button |
-| `7` | Fourth icon button |
-| `8` | Fifth icon button |
-| `ESC` | First icon button / quit |
-
-The counter page uses direct keyboard shortcuts:
-
-| Key | Action |
-| --- | --- |
-| `ESC` | Return to the first page |
-| `Left` | Decrease the counter |
-| `Right` | Increase the counter |
-
-### Adding a Screen
-
-1. Add a new page enum value in `src/model/base_model.h`.
-2. Add the page transition/state logic in `BaseModel` and `BaseViewModel`.
-3. Create a screen under `src/view/screens/` deriving from `BaseScreen`.
-4. Extend `ScreenManager` to load the new screen when the page subject changes.
-5. Update `NavBar` icons and callbacks as needed.
-
-### Adding a Widget
-
-1. Derive from `BaseWidgets`.
-2. Implement `build()` and create LVGL objects under `parent_`.
-3. Use `reactive::bind_*` helpers for text, style, state, or event bindings.
-4. Keep LVGL observer lifetimes object-bound whenever possible with `lv_subject_add_observer_obj` or `reactive::observe_obj`.
-
-### Fonts and Assets
-
-Device builds use Noto Sans CJK Medium for the default bold text and Noto Sans CJK Regular for regular-weight text. They are loaded through FreeType from:
-
-```text
-/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc
-/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
-```
-
-When either system font is unavailable, the UI falls back to LVGL's built-in Montserrat fonts. Desktop builds always use the fallback fonts. Runtime icon and other asset fonts remain under:
-
-```text
-assets/fonts/
-/usr/share/<APP_NAME>/fonts/
-```
-
-You can also provide an asset root at configure time:
-
-```shell
-cmake --preset darwin-arm64 -DAPP_ASSETS_ROOT=/path/to/assets
-```
-
-
-## Debian Package
-
-Debian packages are produced with CPack and written to `dist/`. The package file name follows:
-
-```text
-<AppName>_<Version>_<Revision>_arm64.deb
-```
-
-Default example:
-
-```text
-dist/FM-1Zero_0.2.1_rev1_arm64.deb
-```
-
-Package layout:
+The host build needs CMake, Ninja, SDL2 and the LVGL dependencies fetched by
+the preset. The desktop simulator is for UI work and screenshots; the bundled
+`fm1-live`/`fm1-emu` binaries are arm64.
+
+The package layout is:
 
 | Path | Content |
 | --- | --- |
 | `/usr/bin/fm1zero` | Application executable. |
-| `/etc/fm1zero.conf` | System-default application settings, including the startup theme. |
-| `/usr/share/fm1zero/` | Runtime assets: fonts, images, audio. |
-| `/usr/share/APPLaunch/applications/fm1zero.desktop` | APPLaunch launcher entry. |
-| `/usr/share/APPLaunch/share/images/fm1zero*.png` | APPLaunch launcher icons/fallbacks. |
-| `/usr/lib/systemd/system/fm1zero.service` | Optional systemd service for embedded autostart. |
-| `/usr/share/doc/fm1zero/` | README and third-party asset license notes. |
+| `/usr/share/fm1zero/catalog.json` | Bundled Firmware Hub snapshot. |
+| `/usr/share/fm1zero/emu/` | Vendored `fm1-live` and `fm1-emu` (arm64). |
+| `/usr/share/fm1zero/helper/` | `fm1_rescue_dl.py` when present in the build. |
+| `/usr/share/APPLaunch/applications/fm1zero.desktop` | APPLaunch entry. |
+| `/usr/share/APPLaunch/share/images/fm1zero*.png` | Launcher icons. |
+| `/usr/share/doc/fm1zero/` | README and attribution/licence notices. |
+| `/etc/fm1zero.conf` | System default config. |
 
-Build and package:
+Publishing to the CardputerZero store through `czdev` is planned for v0.3 and
+is not done yet. Use the `.deb` or a source build for now.
 
-```shell
-cmake --preset cp0-cross
-cmake --build --preset cp0-cross-rel
-cpack --preset cp0-cross-deb
-```
+## Data directory
 
-Or run the full configure, release build, and package flow with one workflow preset:
+State is stored under `~/.local/share/fm1zero` (or `$XDG_DATA_HOME/fm1zero`,
+or `$FM1ZERO_HOME` when set):
 
-```shell
-cmake --workflow --preset cp0-cross-package
-```
+| Path | Content |
+| --- | --- |
+| `catalog.json` | Cached catalogue, when refreshed. |
+| `device.json` | Last checker result: identity, mode, port, JEDEC and chip source. |
+| `settings.txt` | Beta visibility, preview audio, manual chip. |
+| `packages/` | Verified `.fwsc` downloads. |
+| `backups/` | Full-flash `.bin` backups and the precondition for flashing. |
+| `probes/` | Emulator probe work directories (or `/dev/shm/fm1zero-probes`). |
+| `logs/` | Rescue and helper logs. |
 
-> [!NOTE]
-> Use Debian based Linux host with CPack generator 
-> as other OS may not resolve the dependencies correctly
-> no full dpkg, dpkg-shlibdeps, objdump and readelf support
+## Guides, roadmap and attribution
 
-# Contributing
+- `docs/GUIDES.md` - getting started, identifying your chip, emulator preview
+  limits, flashing safely, rescue/download mode and FAQ.
+- `docs/ROADMAP.md` - v0.1 through v0.4 and later ideas.
+- `docs/ATTRIBUTION.md` - Firmware Hub CC BY 4.0 rules, fm1-emu MIT notice,
+  rescue-helper MPL-2.0 credit, firmware licences and trademark note.
+- `site/index.html` and `site/styles.css` - the landing page. It uses only
+  local images and its own CSS, so it works opened directly from `file://`.
 
-If you have better framework designs on Embedded Linux or build system practice, feel free to let us know.
+Required attribution:
 
-# License
+> Firmware list: The Firmware Hub - thefirmwarehub.com (CC BY 4.0; filtered and reformatted)
 
-Project released under MIT license. More license information can be found in assets folder. 
+FM-1Zero's own code and documentation are MIT licensed; author forest, GitHub
+[NaustudentX18](https://github.com/NaustudentX18), repository
+[NaustudentX18/fm1zero](https://github.com/NaustudentX18/fm1zero).
+
+The rescue helper is adapted from `fm1_rescue.py` in fm1-base (MPL-2.0,
+Copyright (C) 2026 Charles Vestal / fm1-x0x), which follows the protocol
+documented by
+[kurogedelic/FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter).
+The emulator is vendored from
+[joakimeriksson/fm1-emu](https://github.com/joakimeriksson/fm1-emu) v0.6.0 and
+is MIT licensed. Firmware packages are not part of FM-1Zero; each belongs to
+its maker and keeps that maker's licence. The catalogue comes from
+[The Firmware Hub](https://thefirmwarehub.com) and is CC BY 4.0.
+
+Unofficial. FM-1 is a trademark of M-VAVE. The emulator is a slow-motion
+preview at roughly 0.2-0.6x real time, and hardware flashing is still being
+verified on a real unit.

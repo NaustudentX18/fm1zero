@@ -1,0 +1,13 @@
+# FM-1Zero udev rule: allow access to the FM-1 in the chip's mask-ROM download mode
+# (WL80UBOOT1.00, USB VID:PID 4c4a:8057) so tools/fm1_rescue_dl.py can talk to it
+# without root.
+#
+# Install:
+#   sudo install -m 0644 tools/99-fm1zero.rules /etc/udev/rules.d/99-fm1zero.rules
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger --subsystem-match=usb
+#
+# Access is granted to the plugdev group (MODE 0660) and to the locally logged-in
+# seat via TAG+="uaccess". Add your user to plugdev if needed:
+#   sudo usermod -aG plugdev "$USER"
+SUBSYSTEM=="usb", ATTR{idVendor}=="4c4a", ATTR{idProduct}=="8057", MODE="0660", GROUP="plugdev", TAG+="uaccess"
